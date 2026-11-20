@@ -12,10 +12,10 @@ import logging
 import string
 
 from monobit.storage import loaders, savers
-from monobit.base import FileFormatError, UnsupportedError
+from monobit.base import Coord, FileFormatError, UnsupportedError
 from monobit.core import Font, Glyph
 
-from .draw import load_draw, DrawGlyph, DrawComment, Empty
+from .draw import load_draw, DrawGlyph, DrawComment, Empty, NonEmptyBlock
 from monobit.storage.utils.limitations import ensure_single, ensure_levels
 
 
@@ -46,12 +46,44 @@ def save_hex(fonts, outstream, extended:bool=False, unicode_sequences:bool=False
 
 def _load_hex(instream):
     """Load 8x16 multi-cell font from Unifont .HEX file."""
+    HexGlyph.width = None
+    HexGlyph.height = None
     return load_draw(
-        instream.text, blocktypes=(HexGlyph, DrawComment, Empty), unicode=True
+        instream.text, blocktypes=(HexGlyph, HexComment, Empty), unicode=True
     )
 
 
+class HexComment(DrawComment):
+    """Comment or FreeBSD vtfontcvt .hex cell-size definition"""
+
+    # this is a bit hacky - upon parsing the comment, if Width or Height lines
+    # are encountered, this sets the width and height as class-level properties
+    # in HexGlyph, so that they apply to any glyphs read afterwards
+
+    def get_value(self):
+        filtered_lines = []
+        for line in self.lines:
+            quantity, _, value = line.partition(':')
+            if quantity == '# Width' and value:
+                try:
+                    HexGlyph.width = int(value)
+                except ValueError:
+                    pass
+            elif quantity == '# Height' and value:
+                try:
+                    HexGlyph.height = int(value)
+                except ValueError:
+                    pass
+            else:
+                filtered_lines.append(line)
+        self.lines = filtered_lines
+        return super().get_value()
+
+
 class HexGlyph(DrawGlyph):
+
+    width = None
+    height = None
 
     def ends(self, line):
         # single line per glyph
@@ -61,10 +93,16 @@ class HexGlyph(DrawGlyph):
         key, _, value =  self.lines[0].partition(':')
         value = value.strip()
         num_bytes = len(value) // 2
-        if num_bytes < 32:
-            width, height = 8, num_bytes
+        # check if the width and height have been set (by HexComment.get_value)
+        if self.width is None and self.height is None:
+            # use PC-BASIC's backward-compatible cell-size guessing heuristic
+            if num_bytes < 32:
+                width, height = 8, num_bytes
+            else:
+                width, height = 16, num_bytes // 2
         else:
-            width, height = 16, num_bytes // 2
+            height = self.height or 16
+            width = self.width or 8
         return Glyph.from_hex(
             value, width, height,
             labels=(self.convert_key(key),),
@@ -87,10 +125,16 @@ def _validate(fonts):
 
 
 def _save_hex(font, outstream, fits):
-    """Save 8x16 multi-cell font to Unifont or PC-BASIC Extended .HEX file."""
+    """Save 8x16 multi-cell font to Unifont or extended .HEX file."""
     # global comment
     if font.get_comment():
         outstream.write(_format_comment(font.get_comment(), comm_char='#') + '\n\n')
+    # cell-size markers, as understood by vtfontcvt
+    # these must precede the glyph definitions
+    width, height = font.cell_size
+    if (width, height) != (8, 16):
+        outstream.write(f'# Height: {height}')
+        outstream.write(f'# Width: {width}\n')
     # ensure unicode labels exist if encoding is defined
     font = font.label()
     # glyphs
@@ -108,9 +152,7 @@ def _fit_func(extended, unicode_sequences):
 
     def _fits(glyph):
         fits = True
-        if extended:
-            fits = fits and _check_8xN(glyph)
-        else:
+        if not extended:
             fits = fits and _check_8x16(glyph)
         if not unicode_sequences:
             fits = fits and _check_char(glyph)
@@ -126,22 +168,6 @@ def _fit_func(extended, unicode_sequences):
         if glyph.height != 16 or glyph.width not in (8, 16):
             logging.warning(
                 'Hex format only supports 8x16 or 16x16 glyphs, '
-                f'glyph {glyph.char} is {glyph.width}x{glyph.height}.'
-            )
-            return False
-        return True
-
-    def _check_8xN(glyph):
-        """Check if glyph fits in PC-BASIC Extended Hex format."""
-        if glyph.width not in (8, 16):
-            logging.warning(
-                'Extended Hex format only supports glyphs of width 8 or 16 pixels, '
-                f'glyph {glyph.char} is {glyph.width}x{glyph.height}.'
-            )
-            return False
-        if glyph.height >= 32:
-            logging.warning(
-                'Extended Hex format only supports glyphs less than 32 pixels high, '
                 f'glyph {glyph.char} is {glyph.width}x{glyph.height}.'
             )
             return False

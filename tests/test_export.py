@@ -101,6 +101,10 @@ class TestExport(BaseTester):
         """Test exporting hex files."""
         self._export_8x16(format='unifont')
 
+    def test_export_hex_freebsd(self):
+        """Test exporting extended hex files."""
+        self._export_4x6(format='unifont', save_kwargs=dict(extended=True))
+
     # other text formats
 
     def test_export_draw(self):

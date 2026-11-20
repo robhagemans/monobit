@@ -322,6 +322,20 @@ class TestImport(BaseTester):
         self.assertEqual(len(font.glyphs), 919)
         assert_text_eq(font.get_glyph('A').reduce().as_text(), self.fixed8x16_A)
 
+    def test_import_hex_pcbasic(self):
+        """Test importing hex files with extended sizes (PC-BASIC heuristic)."""
+        font, *_ = monobit.load(self.font_path / '8x14.hex')
+        self.assertEqual(len(font.glyphs), 3)
+        self.assertEqual(str(font.cell_size), '8x14')
+        assert_text_eq(font.get_glyph('A').reduce().as_text(), self.fixed8x16_A)
+
+    def test_import_hex_freebsd(self):
+        """Test importing hex files with extended sizes (FreeBSD convention)."""
+        font, *_ = monobit.load(self.font_path / '7x14.hex')
+        self.assertEqual(len(font.glyphs), 3)
+        self.assertEqual(str(font.cell_size), '7x14')
+        assert_text_eq(font.get_glyph('A').reduce().as_text(), self.fixed8x16_A)
+
     def test_import_draw(self):
         """Test importing draw files."""
         font, *_ = monobit.load(self.font_path / '8x16.draw')

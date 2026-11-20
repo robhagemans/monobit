@@ -82,6 +82,8 @@ def load_draw(text_stream, *, blocktypes, unicode):
             current_comment = []
         elif isinstance(block, Unparsed):
             logging.debug('Unparsed lines: %s', block.get_value())
+        else:
+            logging.debug('%s: %s', type(block), block.get_value())
     font_comments.extend(current_comment)
     if unicode:
         encoding = 'unicode'

@@ -133,6 +133,7 @@ Original sources:
 * `4x6.pil` and `4x6.pbm` were created from `4x6.bdf` using `pillow`
 * `4x6.drhalo` was created using a stub Dr. Halo file
 * `8x16.hex` was created from `4x6.yaff` using `bittermelon`
+* `8x14.hex` and `7x14.hex` were modified by hand from `8x16.hex`
 * `8x16.draw` was created from `8x16.hex` using `hexdraw`
 * `8x16-*.cpi` were created from `8x16.hex` through a PSF intermediate using `monobit` and `psftools`
 * `8x16.cp` was extracted from `8x16.cpi` using `codepage -a` and `tail -c 8257`
