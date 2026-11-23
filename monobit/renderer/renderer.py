@@ -161,9 +161,9 @@ def output_shades(
     margin: HxV margin around the text, in pixels (default: minimum needed)
     direction: text direction (l, r, b, t, n; default: n)
     align: alignment of consecutive lines of text (l, r, b, t; default: same as direction)
-    paper: R,G,B colour for uninked areas (default: 0,0,0)
-    ink: R,G,B colour for inked areas (default: 255,255,255)
-    border: R,G,B colour for inked areas (default: same as paper)
+    paper: RGB colour for uninked areas (default: 000000)
+    ink: RGB colour for inked areas (default: FFFFFF)
+    border: RGB colour for inked areas (default: same as paper)
     """
     for font in fonts:
         glyph_map = _prepare_output(
@@ -194,9 +194,9 @@ def output_sixel(
     margin: HxV margin around the text, in pixels (default: minimum needed)
     direction: text direction (l, r, b, t, n; default: n)
     align: alignment of consecutive lines of text (l, r, b, t; default: same as direction)
-    paper: R,G,B colour for uninked areas (default: 0,0,0)
-    ink: R,G,B colour for inked areas (default: 255,255,255)
-    border: R,G,B colour for inked areas (default: same as paper)
+    paper: RGB colour for uninked areas (default: 000000)
+    ink: RGB colour for inked areas (default: FFFFFF)
+    border: RGB colour for inked areas (default: same as paper)
     """
     for font in fonts:
         glyph_map = _prepare_output(
@@ -238,9 +238,9 @@ if Image:
         align: alignment of consecutive lines of text (l, r, b, t; default: same as direction)
         image_format: image file format (default: 'png')
         image_mode: image colour mode. 'mono', 'grey', 'rgb' or 'rgba' (default: 'rgb')
-        paper: background colour R,G,B 0--255 (default: 255,255,255)
-        ink: full-intensity foreground colour R,G,B 0--255 (default: 0,0,0)
-        border: border colour R,G,B 0--255 (default: same as paper)
+        paper: background colour RGB 00--FF (default: FFFFFF)
+        ink: full-intensity foreground colour RGB 00--FF (default: 000000)
+        border: border colour RGB 00--FF (default: same as paper)
         """
         glyph_map = _prepare_output(
             fonts, outfile,

@@ -183,7 +183,7 @@ if Image:
 
     def _identify_inklevels(crops, background):
         """
-        Identify ink levels from iterble of cropped glyph images
+        Identify ink levels from iterable of cropped glyph images
 
         values for `background`:
         most-common       use colour most commonly found in payload cells
