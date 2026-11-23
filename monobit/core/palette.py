@@ -34,7 +34,9 @@ class RGBA(Colour, namedtuple('RGBA', 'r g b a')):
 
 def to_colour(value):
     """Convert scalar, tuple or string to RGB or RGBA value."""
-    if isinstance(value, tuple):
+    if value is None or str(value) == '':
+        return None
+    elif isinstance(value, tuple):
         valuetuple = tuple
     elif isinstance(value, str):
         groups = tuple(''.join(_g) for _g in grouper(value, 2))

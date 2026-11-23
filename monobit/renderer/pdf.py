@@ -49,9 +49,9 @@ if reportlab:
         lines_per_page: number of lines in secondary direction (default: 16)
         padding: number of pixels in X,Y direction between glyphs (default: 3x3)
         direction: two-part string such as 'left-to-right top-to-bottom'. Default: font direction.
-        pixel_border: colour of lines around pixel squares R,G,B, 0--255. use -1,-1,-1 for no border (default: 127,127,127)
-        paper: background colour R,G,B 0--255 (default: 255,255,255)
-        ink: full-intensity foreground colour R,G,B 0--255 (default: 0,0,0)
+        pixel_border: colour of lines around pixel squares RGB, 00--FF. set as empty for no border (default: 777777)
+        paper: background colour RGB 00--FF (default: FFFFFF)
+        ink: full-intensity foreground colour RGB 00--FF (default: 000000)
         codepoint_range: range of codepoints to include (includes bounds and undefined codepoints; default: all codepoints)
         grid_positioning: place codepoints on corresponding grid positions, leaving gaps if undefined (default: false)
         skip_empty_lines: if -grid-positioning is used, skip lines that have no glyphs (default: true)
@@ -149,7 +149,7 @@ if reportlab:
                     for x in range(len(pixels[y])):
                         fill_rgb = inklevels[pixels[y][x]]
                         fill_rgb = tuple(_v/255 for _v in fill_rgb)
-                        if all(_c > 0 for _c in pixel_border):
+                        if pixel_border is not None:
                             stroke_rgb = tuple(_c / 255 for _c in pixel_border)
                         else:
                             stroke_rgb = fill_rgb
