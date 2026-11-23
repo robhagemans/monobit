@@ -270,7 +270,7 @@ class YaffGlyph(YaffMultiline):
                 levels=len(inklevels),
             )
         # split up pixel groups for 8-bit
-        elif len(inklevels) == 256:
+        elif len(inklevels) > 16:
             raster = tuple(tuple(_row.split()) for _row in raster)
             # deal with (deprecated) non-separated pixel groups
             if len(raster[0]) == 1:
@@ -521,9 +521,12 @@ def _write_glyph(outstream, glyph, global_metrics):
     if not glyph.pixels.width or not glyph.pixels.height:
         glyphtxt = f'{YaffParams.tab}{YaffParams.empty}\n'
     else:
+        inklevels = YaffParams.inklevels(glyph.levels)
+        if len(inklevels[0]) > 1:
+            inklevels = tuple(_l + ' ' for _l in inklevels)
         glyphtxt = glyph.pixels.as_text(
             start=YaffParams.tab,
-            inklevels=YaffParams.inklevels(glyph.levels),
+            inklevels=inklevels,
             end='\n',
         )
     outstream.write(glyphtxt)
